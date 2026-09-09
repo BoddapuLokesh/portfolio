@@ -322,6 +322,46 @@
         setups.forEach(initializeScrollSection);
     }
 
+    function initCopyEmail() {
+        const btn = document.getElementById('copy-email-btn');
+        if (!btn) return;
+        btn.removeAttribute('onclick');
+        btn.addEventListener('click', async () => {
+            const email = 'lokeshboddapu1234@gmail.com';
+            const showSuccess = () => {
+                const orig = btn.innerHTML;
+                btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!`;
+                setTimeout(() => { btn.innerHTML = orig; }, 2000);
+            };
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(email);
+                    showSuccess();
+                    return;
+                }
+                throw new Error('Clipboard API unavailable');
+            } catch {
+                try {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = email;
+                    textArea.style.position = 'fixed';
+                    textArea.style.opacity = '0';
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    const successful = document.execCommand('copy');
+                    textArea.remove();
+                    if (successful) {
+                        showSuccess();
+                        return;
+                    }
+                } catch (_) {}
+                window.location.href = `mailto:${email}`;
+            }
+        });
+    }
+
     function initRippleEffect() {
         document.addEventListener('click', (e) => {
             const btn = e.target.closest('.btn');
@@ -347,6 +387,7 @@
         // 1. Initialize Critical Visuals & Navigation First
         initTypewriter();
         initNavigation();
+        initCopyEmail();
 
         // 2. Defer Non-Critical Effects to keep main thread unblocked
         const defer = window.requestIdleCallback || ((fn) => setTimeout(fn, 50));
